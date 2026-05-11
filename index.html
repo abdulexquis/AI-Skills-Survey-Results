@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Skills Assessment — Dev Team</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EFE9;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --text: #1A1916;
+    --text2: #6B6A64;
+    --text3: #9B9A94;
+    --accent: #1A1916;
+    --green: #1D9E75;
+    --green-bg: #E1F5EE;
+    --green-text: #085041;
+    --amber: #BA7517;
+    --amber-bg: #FAEEDA;
+    --amber-text: #633806;
+    --coral: #D85A30;
+    --coral-bg: #FAECE7;
+    --coral-text: #712B13;
+    --blue: #185FA5;
+    --blue-bg: #E6F1FB;
+    --blue-text: #0C447C;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .mono { font-family: 'DM Mono', monospace; }
+
+  /* Layout */
+  .shell { max-width: 640px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
+  .header { margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+  .header-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; }
+  .logo { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; }
+  .page-toggle { display: flex; gap: 4px; background: var(--surface2); border-radius: var(--radius); padding: 3px; }
+  .toggle-btn { padding: 5px 14px; font-size: 12px; font-family: 'Sora', sans-serif; border: none; border-radius: 7px; background: transparent; color: var(--text2); cursor: pointer; transition: all .15s; }
+  .toggle-btn.active { background: var(--surface); color: var(--text); font-weight: 500; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .subtitle { font-size: 13px; color: var(--text2); }
+
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+  .card-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+  .card-sub { font-size: 12px; color: var(--text2); margin-bottom: 1rem; }
+
+  /* Form */
+  .field { margin-bottom: 1.25rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label { display: block; font-size: 12px; font-weight: 500; color: var(--text2); margin-bottom: 6px; letter-spacing: 0.02em; text-transform: uppercase; }
+  input[type="text"], select {
+    width: 100%; padding: 9px 12px; font-size: 14px; font-family: 'Sora', sans-serif;
+    border: 1px solid var(--border-strong); border-radius: var(--radius);
+    background: var(--bg); color: var(--text); outline: none;
+    transition: border-color .15s;
+  }
+  input[type="text"]:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--surface); }
+
+  /* Rating buttons */
+  .q-label { font-size: 13px; color: var(--text); margin-bottom: 8px; display: block; }
+  .q-item { margin-bottom: 1.1rem; }
+  .q-item:last-child { margin-bottom: 0; }
+  .rating-row { display: flex; gap: 5px; flex-wrap: wrap; }
+  .rb {
+    padding: 5px 11px; font-size: 12px; font-family: 'Sora', sans-serif;
+    border: 1px solid var(--border-strong); border-radius: 6px;
+    background: var(--bg); color: var(--text2); cursor: pointer;
+    transition: all .12s;
+  }
+  .rb:hover { border-color: var(--accent); color: var(--text); }
+  .rb.s0 { background: var(--coral-bg); border-color: var(--coral); color: var(--coral-text); }
+  .rb.s1 { background: var(--amber-bg); border-color: var(--amber); color: var(--amber-text); }
+  .rb.s2 { background: var(--blue-bg); border-color: var(--blue); color: var(--blue-text); }
+  .rb.s3 { background: var(--green-bg); border-color: var(--green); color: var(--green-text); }
+  .rb.s4 { background: #E1F5EE; border-color: #0F6E56; color: #04342C; }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%; padding: 11px; font-size: 14px; font-weight: 500; font-family: 'Sora', sans-serif;
+    background: var(--accent); color: #FFF; border: none; border-radius: var(--radius);
+    cursor: pointer; transition: opacity .15s; margin-top: 0.5rem;
+  }
+  .btn-primary:hover { opacity: 0.88; }
+  .btn-outline {
+    padding: 8px 16px; font-size: 13px; font-family: 'Sora', sans-serif;
+    background: transparent; color: var(--text); border: 1px solid var(--border-strong);
+    border-radius: var(--radius); cursor: pointer; transition: background .12s;
+  }
+  .btn-outline:hover { background: var(--surface2); }
+
+  /* Progress bar */
+  .bar-bg { height: 5px; background: var(--surface2); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 5px; border-radius: 3px; transition: width .4s ease; }
+
+  /* Badges */
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 5px; font-size: 11px; font-weight: 500; font-family: 'DM Mono', monospace; }
+  .badge-gap { background: var(--coral-bg); color: var(--coral-text); }
+  .badge-ok { background: var(--amber-bg); color: var(--amber-text); }
+  .badge-good { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-strong { background: var(--green-bg); color: var(--green-text); }
+
+  /* Result page */
+  .result-header { text-align: center; padding: 1.5rem 0 1rem; border-bottom: 1px solid var(--border); margin-bottom: 1.5rem; }
+  .big-score { font-family: 'DM Mono', monospace; font-size: 48px; font-weight: 500; line-height: 1; }
+  .score-label { font-size: 12px; color: var(--text3); margin-top: 4px; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* Dashboard */
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+  .stat-card { background: var(--surface2); border-radius: var(--radius); padding: 1rem; text-align: center; }
+  .stat-num { font-family: 'DM Mono', monospace; font-size: 24px; font-weight: 500; }
+  .stat-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .member-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .member-row:last-child { border-bottom: none; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 500; font-family: 'DM Mono', monospace; flex-shrink: 0; }
+  .member-info { flex: 1; min-width: 0; }
+  .member-name { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .member-role { font-size: 11px; color: var(--text3); }
+  .member-bar { width: 120px; }
+  .member-score { font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500; width: 36px; text-align: right; }
+
+  .section-scores { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sec-card { background: var(--surface2); border-radius: var(--radius); padding: 0.875rem; }
+  .sec-name { font-size: 11px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+  .sec-pct { font-family: 'DM Mono', monospace; font-size: 18px; font-weight: 500; }
+
+  .empty-state { text-align: center; padding: 3rem 1rem; color: var(--text3); }
+  .empty-state p { font-size: 13px; margin-top: 0.5rem; }
+
+  .gap-tag { display: inline-block; padding: 4px 10px; border-radius: 5px; font-size: 11px; margin: 3px; background: var(--surface2); color: var(--text2); border: 1px solid var(--border); }
+
+  /* Page visibility */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Section divider */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+  .success-banner { background: var(--green-bg); border: 1px solid #5DCAA5; border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1rem; }
+  .success-banner p { font-size: 13px; color: var(--green-text); }
+  .success-banner strong { font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="header">
+    <div class="header-top">
+      <span class="logo mono">Dev Team · AI Assessment</span>
+      <div class="page-toggle">
+        <button class="toggle-btn active" onclick="showPage('survey')">Survey</button>
+        <button class="toggle-btn" onclick="showPage('dashboard')">Team results</button>
+      </div>
+    </div>
+    <h1>AI tools proficiency</h1>
+    <p class="subtitle">Rate your experience honestly — this helps us build the right training plan.</p>
+  </div>
+
+  <!-- SURVEY PAGE -->
+  <div id="page-survey" class="page active">
+
+    <div id="survey-form">
+      <div class="card">
+        <p class="card-title">About you</p>
+        <p class="card-sub">Used to personalise your results</p>
+        <div class="field">
+          <label for="f-name">Full name</label>
+          <input type="text" id="f-name" placeholder="e.g. Chidi Okonkwo">
+        </div>
+        <div class="field">
+          <label for="f-role">Your role</label>
+          <select id="f-role">
+            <option value="">Select your role</option>
+            <option value="fullstack">Full stack developer</option>
+            <option value="backend">Backend developer</option>
+            <option value="frontend">Frontend developer</option>
+            <option value="mobile">Mobile developer</option>
+            <option value="devops">DevOps engineer</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title">Section 1 — AI coding assistants</p>
+        <p class="card-sub">GitHub Copilot, Cursor, Claude, ChatGPT for code</p>
+        <div class="q-item">
+          <span class="q-label">How often do you use an AI coding assistant?</span>
+          <div class="rating-row" data-key="copilot">
+            <button class="rb" onclick="pick(this,'copilot',0)">Never</button>
+            <button class="rb" onclick="pick(this,'copilot',1)">Tried once</button>
+            <button class="rb" onclick="pick(this,'copilot',2)">Occasionally</button>
+            <button class="rb" onclick="pick(this,'copilot',3)">Weekly</button>
+            <button class="rb" onclick="pick(this,'copilot',4)">Daily</button>
+          </div>
+        </div>
+        <div class="q-item">
+          <span class="q-label">How confident are you writing prompts to get quality code output?</span>
+          <div class="rating-row" data-key="prompt">
+            <button class="rb" onclick="pick(this,'prompt',0)">No idea</button>
+            <button class="rb" onclick="pick(this,'prompt',1)">Basic</button>
+            <button class="rb" onclick="pick(this,'prompt',2)">Moderate</button>
+            <button class="rb" onclick="pick(this,'prompt',3)">Good</button>
+            <button class="rb" onclick="pick(this,'prompt',4)">Expert</button>
+          </div>
+        </div>
+        <div class="q-item">
+          <span class="q-label">Can you review and fix AI-generated code for bugs or security issues?</span>
+          <div class="rating-row" data-key="review">
+            <button class="rb" onclick="pick(this,'review',0)">Not yet</button>
+            <button class="rb" onclick="pick(this,'review',1)">Sometimes</button>
+            <button class="rb" onclick="pick(this,'review',2)">Usually</button>
+            <button class="rb" onclick="pick(this,'review',3)">Always</button>
+            <button class="rb" onclick="pick(this,'review',4)">I teach others</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title">Section 2 — Debugging & testing</p>
+        <p class="card-sub">Using AI to trace errors, write tests, explain stack traces</p>
+        <div class="q-item">
+          <span class="q-label">Do you use AI to help debug errors or unexpected behaviour?</span>
+          <div class="rating-row" data-key="debug">
+            <button class="rb" onclick="pick(this,'debug',0)">Never</button>
+            <button class="rb" onclick="pick(this,'debug',1)">Rarely</button>
+            <button class="rb" onclick="pick(this,'debug',2)">Sometimes</button>
+            <button class="rb" onclick="pick(this,'debug',3)">Often</button>
+            <button class="rb" onclick="pick(this,'debug',4)">Always</button>
+          </div>
+        </div>
+        <div class="q-item">
+          <span class="q-label">Have you used AI to generate unit or integration tests?</span>
+          <div class="rating-row" data-key="tests">
+            <button class="rb" onclick="pick(this,'tests',0)">Never</button>
+            <button class="rb" onclick="pick(this,'tests',1)">Once or twice</button>
+            <button class="rb" onclick="pick(this,'tests',2)">A few times</button>
+            <button class="rb" onclick="pick(this,'tests',3)">Regularly</button>
+            <button class="rb" onclick="pick(this,'tests',4)">It's my workflow</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title">Section 3 — Documentation & communication</p>
+        <p class="card-sub">Writing docs, commit messages, PRs, technical explanations</p>
+        <div class="q-item">
+          <span class="q-label">Do you use AI to write or improve technical documentation?</span>
+          <div class="rating-row" data-key="docs">
+            <button class="rb" onclick="pick(this,'docs',0)">Never</button>
+            <button class="rb" onclick="pick(this,'docs',1)">Rarely</button>
+            <button class="rb" onclick="pick(this,'docs',2)">Sometimes</button>
+            <button class="rb" onclick="pick(this,'docs',3)">Often</button>
+            <button class="rb" onclick="pick(this,'docs',4)">Routinely</button>
+          </div>
+        </div>
+        <div class="q-item">
+          <span class="q-label">Do you use AI for PR descriptions, commit messages, or code reviews?</span>
+          <div class="rating-row" data-key="pr">
+            <button class="rb" onclick="pick(this,'pr',0)">Never</button>
+            <button class="rb" onclick="pick(this,'pr',1)">Rarely</button>
+            <button class="rb" onclick="pick(this,'pr',2)">Sometimes</button>
+            <button class="rb" onclick="pick(this,'pr',3)">Often</button>
+            <button class="rb" onclick="pick(this,'pr',4)">Always</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <p class="card-title">Section 4 — Architecture & planning</p>
+        <p class="card-sub">System design, tech stack decisions, task breakdown with AI</p>
+        <div class="q-item">
+          <span class="q-label">Have you used AI to help design system architecture or plan a feature?</span>
+          <div class="rating-row" data-key="design">
+            <button class="rb" onclick="pick(this,'design',0)">Never</button>
+            <button class="rb" onclick="pick(this,'design',1)">Once</button>
+            <button class="rb" onclick="pick(this,'design',2)">A few times</button>
+            <button class="rb" onclick="pick(this,'design',3)">Regularly</button>
+            <button class="rb" onclick="pick(this,'design',4)">Core habit</button>
+          </div>
+        </div>
+        <div class="q-item">
+          <span class="q-label">Overall, how much faster do AI tools make your daily work?</span>
+          <div class="rating-row" data-key="speed">
+            <button class="rb" onclick="pick(this,'speed',0)">No difference</button>
+            <button class="rb" onclick="pick(this,'speed',1)">Slightly faster</button>
+            <button class="rb" onclick="pick(this,'speed',2)">Noticeably faster</button>
+            <button class="rb" onclick="pick(this,'speed',3)">Significantly faster</button>
+            <button class="rb" onclick="pick(this,'speed',4)">2× or more</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" onclick="submitSurvey()">Submit my results</button>
+    </div>
+
+    <!-- Results view (shown after submit) -->
+    <div id="survey-result" style="display:none">
+      <div class="result-header">
+        <div class="big-score" id="r-score">—</div>
+        <div class="score-label">Overall proficiency</div>
+        <div style="margin-top:10px" id="r-badge"></div>
+      </div>
+      <div class="card">
+        <p class="card-title" style="margin-bottom:1rem">Score by category</p>
+        <div class="section-scores" id="r-sections"></div>
+      </div>
+      <div class="card">
+        <p class="card-title" style="margin-bottom:0.75rem">What this means</p>
+        <div id="r-gaps"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:1rem">
+        <button class="btn-outline" onclick="resetSurvey()" style="flex:1">Take it again</button>
+        <button class="btn-outline" onclick="showPage('dashboard')" style="flex:1">View team results</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div id="page-dashboard" class="page">
+    <div id="dash-empty" class="empty-state" style="display:none">
+      <p style="font-size:32px">📋</p>
+      <p>No responses yet. Share this file with your team so they can fill in the survey.</p>
+    </div>
+    <div id="dash-content">
+      <div class="stat-grid" id="d-stats"></div>
+      <div class="card">
+        <p class="card-title" style="margin-bottom:0.75rem">Team average by category</p>
+        <div class="section-scores" id="d-sections"></div>
+      </div>
+      <div class="card">
+        <p class="card-title" style="margin-bottom:0.75rem">Team members</p>
+        <div id="d-members"></div>
+      </div>
+      <div class="card">
+        <p class="card-title" style="margin-bottom:0.75rem">Common gaps to address</p>
+        <div id="d-gaps"></div>
+      </div>
+      <button class="btn-outline" onclick="clearAll()" style="margin-top:0.5rem;width:100%;font-size:12px;color:var(--text3)">Clear all responses</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var answers = {};
+var KEYS = ['copilot','prompt','review','debug','tests','docs','pr','design','speed'];
+var SECTIONS = {
+  'AI coding': ['copilot','prompt','review'],
+  'Debug & test': ['debug','tests'],
+  'Docs & comms': ['docs','pr'],
+  'Architecture': ['design','speed']
+};
+var ROLES = {fullstack:'Full stack',backend:'Backend',frontend:'Frontend',mobile:'Mobile',devops:'DevOps'};
+
+function pick(btn, key, val) {
+  answers[key] = val;
+  btn.closest('.rating-row').querySelectorAll('.rb').forEach(function(b){
+    b.className = 'rb';
+  });
+  btn.classList.add('s' + val);
+}
+
+function levelInfo(pct) {
+  if (pct < 25) return {label:'Beginner', cls:'badge-gap', bar:'#D85A30'};
+  if (pct < 50) return {label:'Developing', cls:'badge-ok', bar:'#EF9F27'};
+  if (pct < 75) return {label:'Proficient', cls:'badge-good', bar:'#378ADD'};
+  return {label:'Advanced', cls:'badge-strong', bar:'#1D9E75'};
+}
+
+function calcSections(a) {
+  var out = {};
+  Object.keys(SECTIONS).forEach(function(sec) {
+    var ks = SECTIONS[sec];
+    var total = 0;
+    ks.forEach(function(k){ total += (a[k] || 0); });
+    out[sec] = Math.round((total / (ks.length * 4)) * 100);
+  });
+  return out;
+}
+
+var SHEET_URL = 'https://script.google.com/macros/s/AKfycbyhfnr9-FWwZo8xUYwx3wJVDQ1I2gRukRjbeuBCcTbpH0d4FqryG_BiX1EXYWuLOG_q/exec';
+
+function submitSurvey() {
+  var name = document.getElementById('f-name').value.trim();
+  var role = document.getElementById('f-role').value;
+  if (!name) { alert('Please enter your name.'); return; }
+  if (!role) { alert('Please select your role.'); return; }
+  var missing = KEYS.filter(function(k){ return answers[k] === undefined; });
+  if (missing.length) { alert('Please answer all questions (' + missing.length + ' remaining).'); return; }
+
+  var total = 0;
+  KEYS.forEach(function(k){ total += answers[k]; });
+  var pct = Math.round((total / (KEYS.length * 4)) * 100);
+  var secScores = calcSections(answers);
+  var lv = levelInfo(pct);
+
+  var record = { name: name, role: role, pct: pct, sections: secScores, answers: Object.assign({}, answers), ts: Date.now() };
+
+  // Save to localStorage
+  var stored = JSON.parse(localStorage.getItem('ai_survey_responses') || '[]');
+  var existing = stored.findIndex(function(r){ return r.name.toLowerCase() === name.toLowerCase(); });
+  if (existing >= 0) stored[existing] = record;
+  else stored.push(record);
+  localStorage.setItem('ai_survey_responses', JSON.stringify(stored));
+
+  // Send to Google Sheets (fire and forget)
+  fetch(SHEET_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(record)
+  }).catch(function(){});
+
+  // Show result
+  document.getElementById('survey-form').style.display = 'none';
+  var rDiv = document.getElementById('survey-result');
+  rDiv.style.display = 'block';
+  document.getElementById('r-score').textContent = pct + '%';
+  document.getElementById('r-badge').innerHTML = '<span class="badge ' + lv.cls + '">' + lv.label + '</span>';
+
+  var secHtml = '';
+  Object.keys(secScores).forEach(function(sec) {
+    var sp = secScores[sec];
+    var sl = levelInfo(sp);
+    secHtml += '<div class="sec-card">';
+    secHtml += '<div class="sec-name">' + sec + '</div>';
+    secHtml += '<div class="bar-bg" style="margin-bottom:6px"><div class="bar-fill" style="width:' + sp + '%;background:' + sl.bar + '"></div></div>';
+    secHtml += '<div style="display:flex;justify-content:space-between;align-items:center">';
+    secHtml += '<span class="badge ' + sl.cls + '">' + sl.label + '</span>';
+    secHtml += '<span class="mono" style="font-size:13px;font-weight:500">' + sp + '%</span></div></div>';
+  });
+  document.getElementById('r-sections').innerHTML = secHtml;
+
+  var gaps = [], strengths = [];
+  Object.keys(secScores).forEach(function(sec) {
+    if (secScores[sec] < 50) gaps.push(sec);
+    else if (secScores[sec] >= 75) strengths.push(sec);
+  });
+
+  var gHtml = '';
+  if (gaps.length) {
+    gHtml += '<p style="font-size:12px;color:var(--text2);margin-bottom:6px;font-weight:500">Focus areas for training</p>';
+    gaps.forEach(function(g){ gHtml += '<span class="gap-tag">' + g + '</span>'; });
+  }
+  if (strengths.length) {
+    gHtml += '<p style="font-size:12px;color:var(--text2);margin-top:1rem;margin-bottom:6px;font-weight:500">You can help teach others</p>';
+    strengths.forEach(function(s){ gHtml += '<span class="gap-tag" style="border-color:#5DCAA5;color:var(--green-text);background:var(--green-bg)">' + s + '</span>'; });
+  }
+  if (!gaps.length && !strengths.length) {
+    gHtml = '<p style="font-size:13px;color:var(--text2)">Developing across the board — solid foundation to grow from.</p>';
+  }
+  document.getElementById('r-gaps').innerHTML = gHtml;
+
+  rDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function resetSurvey() {
+  answers = {};
+  document.querySelectorAll('.rb').forEach(function(b){ b.className = 'rb'; });
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-role').value = '';
+  document.getElementById('survey-form').style.display = 'block';
+  document.getElementById('survey-result').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderDashboard() {
+  var stored = JSON.parse(localStorage.getItem('ai_survey_responses') || '[]');
+  var empty = document.getElementById('dash-empty');
+  var content = document.getElementById('dash-content');
+
+  if (!stored.length) {
+    empty.style.display = 'block';
+    content.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  content.style.display = 'block';
+
+  var avg = Math.round(stored.reduce(function(s,r){ return s+r.pct; },0) / stored.length);
+  var lv = levelInfo(avg);
+
+  // Stats
+  document.getElementById('d-stats').innerHTML =
+    '<div class="stat-card"><div class="stat-num mono">' + stored.length + '</div><div class="stat-lbl">Responses</div></div>' +
+    '<div class="stat-card"><div class="stat-num mono">' + avg + '%</div><div class="stat-lbl">Team average</div></div>' +
+    '<div class="stat-card"><div class="stat-num mono"><span class="badge ' + lv.cls + '" style="font-size:10px">' + lv.label + '</span></div><div class="stat-lbl">Team level</div></div>';
+
+  // Section averages
+  var secAvgs = {};
+  Object.keys(SECTIONS).forEach(function(sec){ secAvgs[sec] = 0; });
+  stored.forEach(function(r){
+    Object.keys(SECTIONS).forEach(function(sec){
+      secAvgs[sec] += (r.sections[sec] || 0);
+    });
+  });
+  var secHtml = '';
+  Object.keys(secAvgs).forEach(function(sec) {
+    var sp = Math.round(secAvgs[sec] / stored.length);
+    var sl = levelInfo(sp);
+    secHtml += '<div class="sec-card">';
+    secHtml += '<div class="sec-name">' + sec + '</div>';
+    secHtml += '<div class="bar-bg" style="margin-bottom:6px"><div class="bar-fill" style="width:' + sp + '%;background:' + sl.bar + '"></div></div>';
+    secHtml += '<div style="display:flex;justify-content:space-between;align-items:center">';
+    secHtml += '<span class="badge ' + sl.cls + '">' + sl.label + '</span>';
+    secHtml += '<span class="mono" style="font-size:13px;font-weight:500">' + sp + '%</span></div></div>';
+  });
+  document.getElementById('d-sections').innerHTML = secHtml;
+
+  // Members
+  var sorted = stored.slice().sort(function(a,b){ return b.pct - a.pct; });
+  var mHtml = '';
+  sorted.forEach(function(r) {
+    var initials = r.name.split(' ').map(function(w){ return w[0]; }).join('').substring(0,2).toUpperCase();
+    var ml = levelInfo(r.pct);
+    mHtml += '<div class="member-row">';
+    mHtml += '<div class="avatar">' + initials + '</div>';
+    mHtml += '<div class="member-info"><div class="member-name">' + r.name + '</div><div class="member-role">' + (ROLES[r.role] || r.role) + '</div></div>';
+    mHtml += '<div class="member-bar"><div class="bar-bg"><div class="bar-fill" style="width:' + r.pct + '%;background:' + ml.bar + '"></div></div></div>';
+    mHtml += '<div class="member-score mono">' + r.pct + '%</div>';
+    mHtml += '</div>';
+  });
+  document.getElementById('d-members').innerHTML = mHtml;
+
+  // Common gaps
+  var gapCount = {};
+  Object.keys(SECTIONS).forEach(function(sec){ gapCount[sec] = 0; });
+  stored.forEach(function(r){
+    Object.keys(SECTIONS).forEach(function(sec){
+      if ((r.sections[sec] || 0) < 50) gapCount[sec]++;
+    });
+  });
+  var gapHtml = '';
+  var hasGap = false;
+  Object.keys(gapCount).sort(function(a,b){ return gapCount[b]-gapCount[a]; }).forEach(function(sec) {
+    if (gapCount[sec] > 0) {
+      hasGap = true;
+      var ppl = gapCount[sec];
+      gapHtml += '<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">';
+      gapHtml += '<span style="font-size:13px">' + sec + '</span>';
+      gapHtml += '<span style="font-size:12px;color:var(--coral);font-family:\'DM Mono\',monospace">' + ppl + ' of ' + stored.length + ' need training</span>';
+      gapHtml += '</div>';
+    }
+  });
+  if (!hasGap) gapHtml = '<p style="font-size:13px;color:var(--text2)">No critical gaps — team is performing well across all areas.</p>';
+  document.getElementById('d-gaps').innerHTML = gapHtml;
+}
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(function(p){ p.classList.remove('active'); });
+  document.querySelectorAll('.toggle-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('page-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'dashboard') renderDashboard();
+}
+
+function clearAll() {
+  if (confirm('Clear all team responses? This cannot be undone.')) {
+    localStorage.removeItem('ai_survey_responses');
+    renderDashboard();
+  }
+}
+</script>
+</body>
+</html>
